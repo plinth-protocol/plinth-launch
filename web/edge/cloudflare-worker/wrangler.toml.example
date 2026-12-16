@@ -1,0 +1,32 @@
+# EXAMPLE ONLY - not deployed, no account created. Copy to wrangler.toml after the owner creates
+# a Cloudflare account and picks a domain (day 19). Never put an RPC key in this file.
+name = "plinth-launch"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../../dist"
+binding = "ASSETS"
+# Run the Worker first for every path so the geo gate also covers static files.
+# Cost note: each page/asset request then counts as a Worker request (free plan: 100,000/day).
+# To save quota, use run_worker_first = ["/rpc"] and rely on a Cloudflare WAF custom rule for geo.
+run_worker_first = true
+
+[vars]
+# Comma-separated list of origins allowed to call /rpc. Empty = the Worker's own origin only.
+ALLOWED_ORIGINS = "https://<your-domain>"
+# Optional override of the public fallback (default https://api.mainnet-beta.solana.com).
+# PUBLIC_RPC_URL = "https://api.mainnet-beta.solana.com"
+
+# Optional private upstream (free-tier key from an RPC provider), tried first; public RPC on failure:
+#   npx wrangler secret put PRIVATE_RPC_URL      (value: the full https URL including the key)
+# The value lives only in Cloudflare's secret store. It is never in git or in dist/.
+
+# Per-IP rate limit (Workers Rate Limiting binding; approximate, per Cloudflare location).
+# Without this binding the proxy falls back to a best-effort in-memory limit (120/min per isolate).
+[[ratelimits]]
+name = "RPC_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 120
+  period = 60

@@ -1,0 +1,8 @@
+# EXAMPLE, not deployed; no account created.
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[[edge_functions]]
+  path = "/*"
+  function = "us-block"

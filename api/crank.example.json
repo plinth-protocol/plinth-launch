@@ -1,0 +1,10 @@
+{
+  "rpc": "http://127.0.0.1:8911",
+  "payer": "5Ct8PwCa8AQh1gce9K2A88pCniNPswNaT3EE6SNAMzUR",
+  "integrators": [
+    { "integrator": "AwvHEK1hTHCoqdpH6cmtCa66BZprfL5ytXXTu5iESZX6", "quotes": ["So11111111111111111111111111111111111111112"], "lp": true },
+    { "integrator": "3aitZB6Cyg6GpUHPRp1iQ6PdLBeD1bD1wZhkXweo9xqA", "quotes": ["So11111111111111111111111111111111111111112"], "lp": true }
+  ],
+  "thresholds": { "default": "1000000", "perQuote": { "So11111111111111111111111111111111111111112": "1000000" } },
+  "logFile": "logs/crank_runs.jsonl"
+}

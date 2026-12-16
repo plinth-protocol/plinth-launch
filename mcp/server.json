@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.plinth-protocol/plinth-launch",
+  "title": "Plinth Launch",
+  "description": "Launch Solana tokens on Raydium LaunchLab with unsigned, verified txs; 75% of platform fees to you.",
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/plinth-protocol/plinth-launch",
+  "repository": {
+    "url": "https://github.com/plinth-protocol/plinth-launch",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@plinth-protocol/launch-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PLINTH_API_URL",
+          "description": "Base URL of a Plinth Launch keyless API (default https://plinth-launch.atlas-edge.workers.dev/api)",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "PLINTH_RPC_URL",
+          "description": "Optional read-only Solana RPC for lookup-table checks",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "apiBaseUrl": "https://plinth-launch.atlas-edge.workers.dev/api",
+  "rpcUrl": "/rpc",
+  "chain": "solana:mainnet",
+  "programId": null,
+  "treasury": null,
+  "explorer": "https://explorer.solana.com/tx/",
+  "siteUrl": "https://plinth-launch.atlas-edge.workers.dev/",
+  "_note": "v1.0.4 public build. programId/treasury null = mainnet constants from the SDK package (EhkPGLfx..., 3aitZB6C...). apiBaseUrl = hosted keyless builder API (requests go to <apiBaseUrl>/v1/...). rpcUrl /rpc = same-origin edge proxy (edge/rpc-proxy). siteUrl = base page for ?ref= referral links (null = current page). Self-hosting: edit dist/config.json after build; no rebuild needed."
+}

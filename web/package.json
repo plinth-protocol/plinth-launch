@@ -1,0 +1,32 @@
+{
+  "name": "plinth-launch-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Non-custodial static launcher for Plinth Launch. The user's wallet signs every transaction; no server key, no fee sponsoring.",
+  "license": "MIT",
+  "author": "Plinth",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plinth-protocol/plinth-launch.git",
+    "directory": "web"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8940",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8941",
+    "test": "node --test test/web.test.ts test/send.test.ts test/walletdiff.test.ts test/rpc_proxy.test.ts"
+  },
+  "dependencies": {
+    "@plinth-protocol/launch": "file:../sdk/ts",
+    "@solana/web3.js": "1.98.4",
+    "@wallet-standard/app": "1.1.1",
+    "@wallet-standard/base": "1.1.1",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

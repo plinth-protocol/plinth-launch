@@ -1,0 +1,58 @@
+{
+  "name": "@plinth-protocol/launch",
+  "version": "1.0.0",
+  "description": "Keyless client for Plinth Launch (Raydium LaunchLab on Solana). Verifies unsigned transactions locally against an exact instruction allowlist; your own wallet signs. No private keys accepted or stored.",
+  "license": "MIT",
+  "author": "Plinth",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plinth-protocol/plinth-launch.git",
+    "directory": "sdk/ts"
+  },
+  "homepage": "https://github.com/plinth-protocol/plinth-launch#readme",
+  "bugs": {
+    "url": "https://github.com/plinth-protocol/plinth-launch/issues"
+  },
+  "keywords": [
+    "solana",
+    "raydium",
+    "launchlab",
+    "token-launch",
+    "fee-split",
+    "keyless"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/sdk.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "1.98.4",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:* https:; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <title>PLINTH LAUNCH</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+      nav button { margin-right: .5rem; }
+      fieldset { border: 1px solid #ccc; border-radius: 6px; margin: 1rem 0; }
+      label { display: block; margin: .5rem 0 .2rem; font-weight: 600; }
+      input[type=text], input[type=url], textarea, select { width: 100%; box-sizing: border-box; padding: .4rem; }
+      .ref { padding: .6rem; border-radius: 6px; background: #eef6ee; }
+      .ref.bad { background: #fbeaea; }
+      .muted { color: #555; font-size: .9rem; }
+      pre { background: #f5f5f5; padding: .6rem; overflow-x: auto; font-size: .8rem; }
+      .hidden { display: none; }
+      #status, #claim-status { white-space: pre-wrap; }
+      #status.danger, #claim-status.danger { color: #8a0010; background: #fdecea; border: 2px solid #c0001a; border-radius: 6px; padding: .6rem; font-weight: 600; }
+      .info { color: #777; font-size: .8rem; white-space: pre-wrap; }
+      .hero { border: 2px solid #2d6a2d; border-radius: 8px; padding: .8rem 1rem; background: #f3faf3; margin: 1rem 0; }
+      .hero h2 { margin: .2rem 0 .4rem; }
+      .row { display: flex; gap: .5rem; align-items: center; margin: .3rem 0; }
+      .row input { flex: 1; font-family: ui-monospace, monospace; }
+      #trust dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; font-size: .85rem; margin: .4rem 0; }
+      #trust dt { font-weight: 600; }
+      #trust dd { margin: 0; font-family: ui-monospace, monospace; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>PLINTH LAUNCH</h1>
+    <p class="muted">Non-custodial launcher for Raydium LaunchLab tokens. Your wallet signs every transaction. No account, no server key, no PLINTH token.</p>
+
+    <section id="refgen" class="hero">
+      <h2>Your permanent 75 % referral link</h2>
+      <p>Every token launched through your link pays <b>75 %</b> of its PLINTH platform fees (bonding-curve platform fee and the platform half of graduated LP fees) to your wallet, <b>permanently</b>. Anyone can trigger the payout. No admin key; the program's upgrade authority is burned.</p>
+      <label for="my-wallet">Your Solana wallet address</label>
+      <div class="row"><input type="text" id="my-wallet" autocomplete="off" spellcheck="false" placeholder="Paste an address, or connect a wallet below to fill it" /></div>
+      <div class="row"><input type="text" id="link-out" readonly placeholder="Your link appears here" aria-label="Your referral link" /><button type="button" id="copy-link" disabled>Copy</button></div>
+      <p id="link-msg" class="muted"></p>
+      <p class="muted">No signup, no code. Registration rent (about 0.003 SOL, one time) is paid by the first launcher using your link, inside their own transaction. PLINTH pays nothing and holds nothing.</p>
+    </section>
+
+    <section id="trust">
+      <fieldset>
+        <legend>Verify it yourself</legend>
+        <dl>
+          <dt>Program ID</dt><dd><a id="trust-program" target="_blank" rel="noopener"></a></dd>
+          <dt>Upgrade authority</dt><dd id="trust-authority"></dd>
+          <dt>Authority burn tx</dt><dd><a id="trust-burn" target="_blank" rel="noopener"></a></dd>
+          <dt>Program binary sha256</dt><dd id="trust-hash"></dd>
+          <dt>PLINTH treasury</dt><dd><a id="trust-treasury" target="_blank" rel="noopener"></a></dd>
+        </dl>
+        <p class="muted">The split (75 % integrator / 25 % PLINTH) is fixed in this program's code and can never be changed. Compare the hash with the first bytes of the on-chain program data (<code>solana program dump</code>).</p>
+      </fieldset>
+    </section>
+
+    <nav>
+      <button id="tab-launch" type="button">Launch a token</button>
+      <a href="./terms.html" target="_blank" rel="noopener">Terms</a>
+    </nav>
+
+    <section id="gate">
+      <fieldset>
+        <legend>Before you continue</legend>
+        <label><input type="checkbox" id="not-us" /> I am not a U.S. person (citizen, resident, or entity) and I am not accessing this from the United States or its territories.</label>
+        <label><input type="checkbox" id="terms" /> I have read and accept the <a href="./terms.html" target="_blank" rel="noopener">Terms</a>. I understand this interface gives no investment advice and holds no funds.</label>
+      </fieldset>
+    </section>
+
+    <section id="launch">
+      <div id="ref-banner" class="ref"></div>
+      <fieldset>
+        <legend>Wallet</legend>
+        <div id="wallets"></div>
+        <p id="wallet-state" class="muted">Not connected.</p>
+      </fieldset>
+      <form id="launch-form">
+        <fieldset>
+          <legend>Token</legend>
+          <label for="name">Name (max 32 bytes)</label><input type="text" id="name" maxlength="32" required />
+          <label for="symbol">Symbol (max 10 bytes)</label><input type="text" id="symbol" maxlength="10" required />
+          <label for="image">Image URL</label><input type="url" id="image" placeholder="https://… or ipfs://…" />
+          <label for="description">Description</label><textarea id="description" rows="3"></textarea>
+          <label for="uri">Metadata JSON URI (max 200 bytes)</label><input type="url" id="uri" placeholder="https://…/metadata.json" required />
+          <p class="muted">You host the metadata file yourself (any static host or IPFS/Arweave). <button type="button" id="make-meta">Download metadata.json from the fields above</button></p>
+        </fieldset>
+        <fieldset>
+          <legend>Pair with (quote token)</legend>
+          <input type="text" id="quote-search" placeholder="Search by symbol or mint address" />
+          <select id="quote" size="6"></select>
+          <p id="quote-info" class="muted"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Initial buy (optional)</legend>
+          <label for="initial-buy">Amount in quote token</label><input type="text" id="initial-buy" placeholder="0" />
+          <label for="slippage">Slippage (bps)</label><input type="text" id="slippage" value="100" />
+        </fieldset>
+        <button type="submit" id="build">Build transaction</button>
+      </form>
+      <div id="review" class="hidden">
+        <h3>Review</h3>
+        <pre id="review-body"></pre>
+        <button type="button" id="sign-send">Sign with my wallet and send</button>
+      </div>
+      <p id="status"></p>
+      <p id="wallet-note" class="info"></p>
+    </section>
+
+    <section id="claim" class="hidden">
+      <h2>Claim bonding-curve platform fees</h2>
+      <p class="muted">Anyone can trigger this payout. It moves the integrator's accrued platform fees for one quote token: 75 % to the integrator, 25 % to PLINTH (100 % to PLINTH for direct launches). Your wallet pays the network fee and any missing token-account rent.</p>
+      <fieldset>
+        <legend>Wallet</legend>
+        <div id="claim-wallets"></div>
+        <p id="claim-wallet-state" class="muted">Not connected.</p>
+      </fieldset>
+      <label for="claim-integrator">Integrator address</label><input type="text" id="claim-integrator" />
+      <label for="claim-quote">Quote mint (empty = SOL)</label><input type="text" id="claim-quote" placeholder="So11111111111111111111111111111111111111112" />
+      <p><button type="button" id="claim-build">Build claim</button></p>
+      <div id="claim-review" class="hidden">
+        <pre id="claim-body"></pre>
+        <button type="button" id="claim-send">Sign with my wallet and send</button>
+      </div>
+      <p id="claim-status"></p>
+      <p id="claim-wallet-note" class="info"></p>
+    </section>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

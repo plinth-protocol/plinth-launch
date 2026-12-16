@@ -1,0 +1,17 @@
+node_modules/
+sdk/ts/dist/
+sdk/py/dist/
+sdk/py/build/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+program/target/
+web/dist/*
+!web/dist/.gitkeep
+*.tgz
+*.log
+.env
+.env.*
+*keypair*.json
+id.json
+.wrangler/

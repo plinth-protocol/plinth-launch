@@ -1,0 +1,51 @@
+{
+  "name": "@plinth-protocol/launch-mcp",
+  "version": "1.0.0",
+  "mcpName": "io.github.plinth-protocol/plinth-launch",
+  "description": "MCP stdio server for Plinth Launch: pass a Solana wallet address, get back an unsigned, locally verified launch or claim transaction. Your wallet signs. No private keys accepted or stored.",
+  "license": "MIT",
+  "author": "Plinth",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plinth-protocol/plinth-launch.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/plinth-protocol/plinth-launch#readme",
+  "bugs": {
+    "url": "https://github.com/plinth-protocol/plinth-launch/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "solana",
+    "raydium",
+    "launchlab",
+    "keyless"
+  ],
+  "type": "module",
+  "bin": {
+    "plinth-launch-mcp": "src/server.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/mcp.test.mjs"
+  },
+  "dependencies": {
+    "@plinth-protocol/launch": "^1.0.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@solana/web3.js": "1.98.4",
+    "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

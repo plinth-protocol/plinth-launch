@@ -1,0 +1,77 @@
+{
+ "programId": "EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ",
+ "pdas": [
+  {
+   "integrator": "FMUEmtxhU46GzhKF4FW9MLJdQWiLgjiXP9TYRWSrqTpV",
+   "admin": "BiZ4u4BcVn6nU3k6uQPUZkXFcKVmuWDbAjMeUza5E9Bh",
+   "vault": "DcY8CNoDKVwC3i8ZNT88ALuFiTSyTPGE6xMs7njTQGm",
+   "state": "5yd3qLcN7UYaUkeQpD43sC8VTeg8kB5Lb6AgDVLtNWsG",
+   "platformConfig": "CY8CCRYQVBniSPssFn2VbEW3CeoDYK3rqtwKVwrEaeDS"
+  },
+  {
+   "integrator": "6TcyBfPdBt1kjsvDZLzmBFnuMaLWiTaAt4RjUr9VA5YD",
+   "admin": "FPexBDdDFv7N26xND4MrdmszkW9dwyrq92kdQzGnDSKo",
+   "vault": "6Dr4Jnt4Dt3DSukUNqimrhb86z7mEbVogTFA5LnrGo74",
+   "state": "G2ThtmQWSoPPBJvdcqBNoxHnYCKuPDvsJRnvgY2cid3",
+   "platformConfig": "CEJacSF5NE3nLVksRMhHnGu8su37z7EuAXDpndXpi6ep"
+  },
+  {
+   "integrator": "4MfyR4G3NWfVRDWo6iNAHDBZqWMgwZX6FNtMqEW3a9JT",
+   "admin": "CSPSFJdekhfGS2b95w4pR7PmnFYDr5tGaQqopU59e13z",
+   "vault": "BsPjHmVEGU3acFPjCFD2zU4E3QCA9BPV3gLPyrbrqMPF",
+   "state": "ARtvtH3gCGHTC3fWRrk4KvdB6Be9G6aB8gCtvioNRnSD",
+   "platformConfig": "EPCghQW7uKU4JU3tD55JKto5nLA7UbHsYbsrZzhAXBY7"
+  },
+  {
+   "integrator": "6c5fX1cKYGRNNbozjDdUr2s5vfUuS1XTistmZeG2kZY6",
+   "admin": "HJCzohwC2TooPATDevsbHKYDPxSuwqYNbawf5i5CsJZL",
+   "vault": "7S6Ct6mFoLBDrqduVj8uoa8BndZAeYuJtsDQsqpu7yXB",
+   "state": "BU7uoLwpNJpMpeKXzFqRaxcEtMFLUxoK6DwUQmEemKw1",
+   "platformConfig": "4p7tKpkLk9Nrs9pZXa3W6okBJKQiaABB4bGZ1Xzgz9R7"
+  },
+  {
+   "integrator": "4Mz4Y6iXdBdAbPMv874YWPgH2oy6QKARovMt2pNurh6e",
+   "admin": "Dub3uBPzMSMBCey6p1o6bAHB2e1C21anve1Ha8yzYF7Q",
+   "vault": "6ZHsu6gR2h2pB26J7gkep4Ws8X4rv8LyrP4DKofB5uen",
+   "state": "FC7gY3EqNaXcCNZLTsrBWezKn7y1eSyZnYfVcihRFbgH",
+   "platformConfig": "EYksdung3zdyisYEmgqEh7D7enLHpfW7TqyNebVcnXx5"
+  }
+ ],
+ "splits": [
+  [
+   "0",
+   "0",
+   "0"
+  ],
+  [
+   "1",
+   "0",
+   "1"
+  ],
+  [
+   "3",
+   "2",
+   "1"
+  ],
+  [
+   "100",
+   "75",
+   "25"
+  ],
+  [
+   "101",
+   "75",
+   "26"
+  ],
+  [
+   "999999",
+   "749999",
+   "250000"
+  ],
+  [
+   "18446744073709551615",
+   "13835058055282163711",
+   "4611686018427387904"
+  ]
+ ]
+}

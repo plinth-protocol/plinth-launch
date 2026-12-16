@@ -1,0 +1,26 @@
+[package]
+name = "plinth_split"
+version = "0.3.0"
+edition = "2021"
+description = "Plinth Launch fee splitter for Raydium LaunchLab: immutable 75% integrator / 25% Plinth split of platform fees. No admin, no config change, no withdraw instruction."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = "0.12.0"
+pinocchio-system = "0.7.1"
+
+[dev-dependencies]
+proptest = "1"
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = ['cfg(target_os, values("solana"))']
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"

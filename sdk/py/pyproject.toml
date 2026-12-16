@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plinth-launch"
+version = "1.0.0"
+description = "Keyless client for Plinth Launch (Raydium LaunchLab on Solana): locally verified unsigned transactions, caller-side signing. No keys accepted or stored."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Plinth" }]
+keywords = ["solana", "raydium", "launchlab", "token-launch", "fee-split", "keyless"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+dependencies = ["httpx>=0.27", "solders>=0.21"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/plinth-protocol/plinth-launch"
+Source = "https://github.com/plinth-protocol/plinth-launch/tree/main/sdk/py"
+Issues = "https://github.com/plinth-protocol/plinth-launch/issues"
+
+[tool.setuptools]
+packages = ["plinth_launch"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
