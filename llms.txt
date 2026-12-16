@@ -1,0 +1,43 @@
+# Plinth Launch
+
+> Keyless toolkit for launching tokens on Raydium LaunchLab (Solana). The API and MCP server return unsigned transactions only; the SDKs verify every instruction against an exact allowlist before your own wallet signs. Pass your address as the integrator (`?ref=` on the web app, `integrator` in the SDK/MCP) and 75 % of the LaunchLab platform fees from every token launched through you go to that address, enforced by `plinth_split`, an on-chain program with no admin key and a burned upgrade authority.
+
+Key facts:
+
+- Program ID: `EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ` (Solana mainnet, upgrade authority: none)
+- Program binary: 43,944 bytes, sha256 `28c07a5b271a660c4e1c5e4c44078ab2bd4cf6baa22c148ca78ddf4eafef7b17`
+- Hosted API base: `https://plinth-launch.atlas-edge.workers.dev/api` (endpoints under `/api/v1/...`)
+- Packages: npm `@plinth-protocol/launch`, npm `@plinth-protocol/launch-mcp`, PyPI `plinth-launch`, MCP registry `io.github.plinth-protocol/plinth-launch`
+- License: MIT. Plinth has no token. Not investment advice.
+- The hosted web app and API are not offered to U.S. persons or to users in the United States or its territories (requests from there are refused at the edge). Anyone can self-host the API from the repository.
+
+## Docs
+
+- [Full LLM reference](llms-full.txt): API endpoints, SDK and MCP usage, verification commands, limits
+- [README](README.md): overview, fee split table, verification and rebuild steps
+- [API contract](docs/API.md): keyless unsigned-transaction builder API (v1.2)
+- [MCP server](mcp/README.md): tools, run command, environment variables
+- [TypeScript SDK](sdk/ts/README.md): build, verify, sign with your wallet
+- [Python SDK](sdk/py/README.md): httpx + solders client
+- [Program](program/README.md): `plinth_split` instructions
+- [IDL](program/IDL_PLINTH_SPLIT.json): accounts, discriminators, errors, log formats
+
+## Use
+
+- [Web app](https://plinth-launch.atlas-edge.workers.dev/): non-custodial launcher; referral link format `https://plinth-launch.atlas-edge.workers.dev/?ref=<your Solana address>`
+- [API health](https://plinth-launch.atlas-edge.workers.dev/api/health): program IDs, treasury, IDL version; `serverWallet` is always `null`
+- [npm: @plinth-protocol/launch-mcp](https://www.npmjs.com/package/@plinth-protocol/launch-mcp): run with `npx -y @plinth-protocol/launch-mcp`
+- [npm: @plinth-protocol/launch](https://www.npmjs.com/package/@plinth-protocol/launch): TypeScript SDK
+- [PyPI: plinth-launch](https://pypi.org/project/plinth-launch/): Python SDK
+
+## Policies
+
+- [Security policy](SECURITY.md): private reporting; the program cannot be patched
+- [Disclaimer](DISCLAIMER.md): not advice, no Plinth token, not for U.S. persons, risks
+
+## Optional
+
+- [Source repository](https://github.com/plinth-protocol/plinth-launch): tag `v1.0.0`, commit `6cfa130c`
+- [Changelog](CHANGELOG.md): 1.0.0 release notes
+- [Program on Solana Explorer](https://explorer.solana.com/address/EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ)
+- [MCP registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.plinth-protocol/plinth-launch)

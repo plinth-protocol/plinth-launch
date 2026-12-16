@@ -1,0 +1,196 @@
+# Plinth Launch
+
+> Keyless toolkit for launching tokens on Raydium LaunchLab (Solana). The API and MCP server return unsigned transactions only; the SDKs verify every instruction against an exact allowlist before your own wallet signs. Pass your address as the integrator (`?ref=` on the web app, `integrator` in the SDK/MCP) and 75 % of the LaunchLab platform fees from every token launched through you go to that address, enforced by `plinth_split`, an on-chain program with no admin key and a burned upgrade authority.
+
+This file is the long-form reference for language models and coding agents. The short index is in `llms.txt` next to this file (also served at https://plinth-launch.atlas-edge.workers.dev/llms.txt). Source of truth: https://github.com/plinth-protocol/plinth-launch (tag `v1.0.0`, commit `6cfa130c`, MIT license).
+
+## 1. What it is
+
+- `plinth_split`: a Solana program (Pinocchio 0.12, no Anchor) that splits Raydium LaunchLab platform fees between an integrator and the Plinth treasury. Mainnet program ID `EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ`. Upgrade authority: none.
+- Keyless builder API: returns unsigned `VersionedTransaction`s (v0 message, base64). It never signs, never sends, never pays rent, and does not accept private keys or keypairs in any request.
+- SDKs: TypeScript `@plinth-protocol/launch` 1.0.0 (npm) and Python `plinth-launch` 1.0.0 (PyPI). Both rebuild the exact expected instruction list from your inputs and refuse any transaction that differs, before signing.
+- MCP server: `@plinth-protocol/launch-mcp` 1.0.0 (npm, stdio transport, bin `plinth-launch-mcp`), listed in the official MCP registry as `io.github.plinth-protocol/plinth-launch` 1.0.0.
+- Web app: https://plinth-launch.atlas-edge.workers.dev/ (static, non-custodial).
+
+Plinth has no token. Nothing here is investment, financial, legal or tax advice.
+
+## 2. Fee split (enforced by the program and the LaunchLab platform config it creates)
+
+| Source | Integrator launch (`?ref=` / `integrator`) | Direct launch |
+|---|---|---|
+| Bonding-curve platform fee (1 % of each curve trade, LaunchLab `fee_rate` 10,000 / 1,000,000) | 75 % integrator / 25 % Plinth | 100 % Plinth |
+| Graduated pool: LP fees on the platform's locked position (`claim_lp`) | creator 50 %, then the rest 75 % integrator / 25 % Plinth | creator 50 %, rest Plinth |
+| Token-2022 transfer-fee withholdings, Plinth-configured mints (`claim_withheld`) | creator 50 %, then the rest 75 / 25 | creator 50 %, rest Plinth |
+
+- Split rule: integrator `floor(x * 3 / 4)`, Plinth the rest (rounding dust goes to Plinth).
+- A direct launch (no integrator) uses the config registered with `integrator = PLINTH_TREASURY`; the platform share is then 100 % Plinth.
+- Claims are permissionless: any wallet can call `claim_curve`, `claim_lp`, `claim_withheld`; it only pays rent and network fees.
+- If a recipient token account cannot receive (frozen, owner changed), that share is kept in a per-recipient owed account and only the recipient can withdraw it (`withdraw_owed`).
+- No admin, no config change, no withdraw-to-Plinth instruction exists.
+- Raydium LaunchLab, CPMM and Lock are third-party programs that Raydium can upgrade. Plinth does not control them.
+
+Program instructions: `0 register`, `1 claim_curve`, `2 claim_lp`, `3 claim_withheld`, `4 withdraw_owed`.
+
+## 3. Hosted API
+
+Base URL: `https://plinth-launch.atlas-edge.workers.dev/api`. Paths below are appended to it. Self-hosted (`api/` in the repository): `http://127.0.0.1:8787` by default, paths without the `/api` prefix.
+
+All numbers are integer strings in atomic units. Addresses are base58. Validation errors: `400 {"error":"BAD_INPUT","message":"...","field":"..."}`.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /v1/health` (alias `GET /health`) | Program IDs, treasury, IDL version; `serverWallet` is always `null` |
+| `GET /v1/quotes` | Launchable quote tokens from all LaunchLab GlobalConfigs, with risk classification (`?all=1`, `?refresh=1`) |
+| `POST /v1/register` | Register an integrator (idempotent). Body `{ payer, integrator, name?, web?, img?, integratorSigns? }` |
+| `POST /v1/launch` | LaunchLab `initialize_v2` launch, optional initial buy. Returns `txs` in send order (registration first when needed) |
+| `GET /v1/integrator/:addr` | Registration, config check, unclaimed fees, PDAs |
+| `POST /v1/claim` | Permissionless claim-and-split: `kind` = `curve` (+ `quoteMint`), `lp` (+ `pool`), `withheld` (+ `mint`) |
+| `POST /v1/withdraw-owed` | Recipient withdraws a share kept in its owed account |
+| `GET /v1/owed/:recipient?mints=m1,m2` | Owed balances per mint |
+| `POST /v1/alt` | Address lookup table creation for `lp` claims |
+
+Launch request body:
+
+```
+{ creator, payer?, baseMint, integrator?, name, symbol, uri, quoteMint?|globalConfig?,
+  curve?:{ supply?, totalSellA?, totalFundRaisingB?, migrateType?:"cpmm"|"amm" },
+  vesting?, creatorFeeOn?:"quote"|"both", initialBuy?:{ amountIn, slippageBps? }, platformMeta?, computeUnitPrice? }
+```
+
+`baseMint` is the public key of a mint keypair generated by the client; the client signs with it after refreshing the blockhash.
+
+Common response shape for transaction endpoints:
+
+```
+{ tx, txs:[{ tx, purpose, signers, size }], signers, feePayer, recentBlockhash, lastValidBlockHeight, size,
+  lookupTables?, accounts, recipients?, cost:{ lamports:{...}, sol }, summary, warnings }
+```
+
+`purpose` is one of `register`, `launch`, `alt`, `claim`, `withdraw`. `summary` and `warnings` are informational text; do not parse them.
+
+Client procedure (from the API contract):
+
+1. Process `txs` in order, one at a time; deserialize each with `VersionedTransaction.deserialize`.
+2. Immediately before signing, refresh `recentBlockhash` from your own RPC; the refreshed tx must pass the same allowlist check (SDK `withFreshBlockhash` / `recheck`).
+3. Sign with that tx's signers. For a launch, the wallet and the client-generated base mint keypair sign the last tx (mint signs after the refresh).
+4. Send through your own RPC and wait for `confirmed`.
+5. Start the next tx only after the accounts created by the previous one are visible.
+
+Do not use `signAllTransactions` for several txs at once: the second blockhash can expire while the first confirms.
+
+Example (health):
+
+```bash
+curl -s https://plinth-launch.atlas-edge.workers.dev/api/health
+```
+
+Measured mainnet rent (from the API contract): first launch including registration 18,589,900 lamports; subsequent launches 15,386,600 lamports; registration rent 3,208,300 lamports; an owed account (Tokenkeg ATA) 754,475 lamports, paid by the caller of the tx that first creates it.
+
+## 4. TypeScript SDK
+
+```bash
+npm install @plinth-protocol/launch @solana/web3.js
+```
+
+```ts
+import { PlinthClient } from "@plinth-protocol/launch";
+const plinth = new PlinthClient();   // hosted API https://plinth-launch.atlas-edge.workers.dev/api
+// self-hosted API: new PlinthClient({ baseUrl: "http://127.0.0.1:8787" })
+const { signature, mint } = await plinth.launch(
+  { name: "Cat", symbol: "CAT", uri, integrator: MY_WALLET },  // 75 % of platform fees -> MY_WALLET
+  wallet,                                                       // { publicKey, signTransaction } or a Keypair you hold
+  connection,                                                   // @solana/web3.js Connection
+);
+```
+
+API surface: `buildLaunch | buildRegister | buildClaim` (raw unsigned tx), `prepareLaunch | prepareRegister | prepareClaim` (build + verify), `launch | register | claim` (prepare + sign + send), `claimWithheld`, `withdrawOwed`, `quotes(search?)`, `integrator(addr)`, `health()`, helpers `deriveIntegratorPdas`, `splitAmount`, `isValidAddress`, `signTx`, `sendSigned`. Constants `PLINTH_SPLIT_PROGRAM_ID`, `PLINTH_TREASURY`.
+
+What the SDK checks before signing (instruction by instruction: program, data bytes, every account, signer/writable flags):
+
+- System: only `Transfer(payer -> own WSOL ATA, initialBuy.amountIn)`.
+- Token / Token-2022: only `SyncNative` and `CloseAccount(own WSOL ATA -> payer)`; ATA: only `create_idempotent` for the expected owner and mint.
+- ComputeBudget: limit <= 1,400,000; price only if you passed `computeUnitPrice`, at exactly that value.
+- LaunchLab: only `initialize_v2` and `buy_exact_in` with your inputs.
+- `plinth_split`: only `register`, `claim_curve`, `claim_lp`, `claim_withheld`, `withdraw_owed`, with every PDA and ATA re-derived.
+- Memo: only `"plinth"` where the program needs it. Any other program, unreferenced account or unexpected lookup table is refused.
+
+## 5. Python SDK
+
+```bash
+pip install plinth-launch
+```
+
+```python
+from plinth_launch import PlinthClient
+plinth = PlinthClient()   # hosted API; self-hosted: PlinthClient(base_url="http://127.0.0.1:8787")
+signature, mint = plinth.launch(my_signer, RPC_URL, name="Cat", symbol="CAT", uri=uri, integrator=MY_WALLET)
+```
+
+`my_signer` is anything with `pubkey()` and `sign_message(bytes)` (a solders `Keypair`, an HSM or remote-wallet wrapper). The same exact instruction allowlist runs before signing (`plinth_launch/policy.py`). Requires Python >= 3.10.
+
+## 6. MCP server
+
+```json
+{ "mcpServers": { "plinth-launch": { "command": "npx", "args": ["-y", "@plinth-protocol/launch-mcp"] } } }
+```
+
+Requires Node.js >= 20. Optional environment variables:
+
+| Env | Meaning |
+|---|---|
+| `PLINTH_API_URL` | Base URL of a Plinth Launch API. Default `https://plinth-launch.atlas-edge.workers.dev/api` |
+| `PLINTH_RPC_URL` | Read-only Solana RPC, used only to read address lookup tables when verifying `kind: "lp"` claims |
+
+Tools:
+
+| Tool | Input | Output |
+|---|---|---|
+| `plinth_launch_token` | `wallet`, `name`, `symbol`, `uri`, `quoteMint` (default SOL), optional `integrator` (default = `wallet`), `directLaunch`, `initialBuy`, `slippageBps`, `computeUnitPrice` | `transactions` in send order + instruction-level verification + fee split + cost |
+| `plinth_register_integrator` | `payer`, optional `integrator` | unsigned tx |
+| `plinth_integrator_status` | `integrator` | registration, config check, unclaimed fees |
+| `plinth_build_claim` | `payer`, `integrator`, `kind` (`curve` + `quoteMint`, `lp` + `pool`, or `withheld` + `mint`) | unsigned claim-and-split transaction(s) |
+| `plinth_withdraw_owed` | recipient, `mint` | unsigned tx |
+| `plinth_list_quotes` | optional `search`, `limit` | launchable quote tokens |
+
+The MCP server never asks for, receives or stores a wallet private key. For a launch it generates a fresh mint keypair, signs the launch transaction over the blockhash returned with it, and discards that key (it holds no funds and no authority afterward). Add only your wallet's signature without modifying the message, and send within about 60 seconds; if the blockhash expires, call `plinth_launch_token` again. When two transactions are returned, send the registration first, wait for confirmation, then send the launch.
+
+## 7. Verify it yourself
+
+| What | Value |
+|---|---|
+| Program ID | `EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ` |
+| ProgramData | `DMchQeo2Afqh5b3YUCZi1WgZZvKArbNm6ZNN9iyjHojn` (43,989 bytes = 45-byte header + 43,944-byte program) |
+| Upgrade authority | none, burned in `3KCR7kLyfLPcXCBnTV66aickEsWXFMah6mXBLBCSgREsXVsocPUxxChFgtsp7p526iQRcUnRgVaYpbDzH6ANUZcx` (slot 482,177,723, 2026-12-16) |
+| Deploy transaction | `32wyyHBcHGEpBfUyqiTHLFoUMig3fpkuuB5gaLncJfiCt2cguRxiFXo5izcjD75qnUMm19LZ7kd75iYtmKsLjeQe` |
+| Program binary | `plinth_split.so`, 43,944 bytes, sha256 `28c07a5b271a660c4e1c5e4c44078ab2bd4cf6baa22c148ca78ddf4eafef7b17` |
+| Plinth treasury | `3aitZB6Cyg6GpUHPRp1iQ6PdLBeD1bD1wZhkXweo9xqA` (compiled into the program) |
+
+Check the authority and the deployed bytes:
+
+```bash
+solana program show EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ -u mainnet-beta   # Authority: none
+solana program dump EhkPGLfxZXmQDKyeRCZ1NSoRipy8rDpa3eWpgE1uBmLQ onchain.so -u mainnet-beta
+head -c 43944 onchain.so | sha256sum   # 28c07a5b271a660c4e1c5e4c44078ab2bd4cf6baa22c148ca78ddf4eafef7b17
+```
+
+Rebuild from source (build environment of the deployed binary: Agave `solana-cli` 4.5.0, `cargo-build-sbf` 4.5.0 with platform-tools v1.57, host `cargo`/`rustc` 1.97.1, Ubuntu 24.04 on WSL2 x86_64):
+
+```bash
+git clone https://github.com/plinth-protocol/plinth-launch && cd plinth-launch && git checkout v1.0.0
+cd program
+cargo +1.97.1 build-sbf
+sha256sum target/deploy/plinth_split.so            # expect 28c07a5b...7b17, 43,944 bytes
+cmp <(head -c 43944 ../onchain.so) target/deploy/plinth_split.so && echo identical   # onchain.so dumped in the repository root
+```
+
+Solana BPF builds are not reproducible across toolchain versions; the same hash is not guaranteed on other machines or with other tool versions. `Cargo.lock` is committed.
+
+## 8. Limits and risks
+
+- The hosted web app and hosted API are not offered to U.S. persons (citizens, residents, or entities organized in the United States), to anyone accessing them from the United States or its territories, or to sanctioned persons. Requests from the United States are refused at the edge. Circumventing access controls is a breach of the terms of use.
+- The hosted API is rate-limited per IP. To self-host, run `api/` and point clients at it: `baseUrl` (TypeScript), `base_url` (Python), `PLINTH_API_URL` (MCP), `apiBaseUrl` in the web app's `config.json`.
+- Signing is always done by the caller's own wallet; transactions are irreversible.
+- The deployed program cannot be upgraded. A program defect cannot be patched; the project would publish an advisory and stop routing new launches to the affected path in the SDK, MCP server, API and web app.
+- Raydium LaunchLab, CPMM and Lock are third-party programs that Raydium can upgrade.
+- Tokens can lose all value. You are solely responsible for what you launch and trade and for complying with the laws that apply to you.
+- Security reports: GitHub private vulnerability reporting on the repository (see SECURITY.md).
