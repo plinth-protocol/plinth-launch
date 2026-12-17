@@ -23,6 +23,12 @@ const local = new PlinthClient({ baseUrl: "http://127.0.0.1:8787" }); // your ow
 
 The hosted API holds no keys: it returns unsigned transactions, and the SDKs verify every instruction before your wallet signs. It is rate-limited per IP and is not offered to U.S. persons or to users in the United States or its territories (requests from there are refused at the edge). To self-host, run [`api/`](api/README.md) and point the clients at it: `baseUrl` (TypeScript), `base_url` (Python), `PLINTH_API_URL` (MCP), `apiBaseUrl` in the web app's `config.json`.
 
+## MCP server on Glama
+
+[![plinth-protocol/plinth-launch MCP server](https://glama.ai/mcp/servers/plinth-protocol/plinth-launch/badges/score.svg)](https://glama.ai/mcp/servers/plinth-protocol/plinth-launch)
+
+The MCP server is listed on [Glama](https://glama.ai/mcp/servers/plinth-protocol/plinth-launch), where its tools and quality score are shown.
+
 ## Verify it yourself
 
 | What | Value |
